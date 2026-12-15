@@ -9,20 +9,15 @@ Je voulais accéder à mon PC fixe (et à sa puissance) depuis mon portable ou m
 ## Architecture
 
 ```
-Appareil distant (ordi portable / téléphone)
-        │
-        │  VPN maillé Tailscale
-        ▼
-      Box wifi ── Wake-on-LAN ──> PC fixe
-                                    │
-                                    ▼
-                       Choix de l'OS au démarrage
-                                    ├── Windows
-                                    └── Kali Linux
-                                    │
-                                    ▼
-                  Bureau à distance : Sunshine (hôte)
-                                    → Moonlight (client)
+Appareil distant (ordi portable / iPhone)
+   │
+   ├─ 1. Paquet WoL (UDP 9) ──> IP publique de la box ── NAT/PAT ──> PC fixe
+   │
+   └─ 2. VPN Tailscale ──────────────────────────────────────────> PC fixe
+                                                                     │
+                                              GRUB : Kali (défaut) / Windows
+                                                                     │
+                                         Sunshine (hôte) → Moonlight (client)
 ```
 
 ## Ce que fait chaque brique
@@ -44,7 +39,7 @@ Appareil distant (ordi portable / téléphone)
 
 ## Configuration
 
-Les fichiers utiles (nettoyés de toute donnée sensible : IP, MAC, identifiants) sont dans [`config/`](config/) :
+Les fichiers utiles :
 
 - `config/sunshine.service` : unité `systemd` utilisateur (`WantedBy=default.target`, `Environment=DISPLAY=:0`) qui lance Sunshine au démarrage.
 - `config/sunshine.conf` : désactivation du system tray (`system_tray = disabled`) pour éviter le crash de l'AppImage sous XFCE.
@@ -52,6 +47,11 @@ Les fichiers utiles (nettoyés de toute donnée sensible : IP, MAC, identifiants
 - `config/60-sunshine.rules` : règle `udev` donnant accès à `/dev/uinput` (groupe `input`) pour le contrôle clavier/souris à distance.
 - `config/grub` : extrait de `/etc/default/grub` (`GRUB_DEFAULT=saved`, `GRUB_DISABLE_OS_PROBER=false`).
 - `config/zshrc-alias` : alias `winboot` pour basculer vers Windows en une commande.
+
+## Sécurité
+- **Exposition minimale** : seul le port UDP 9 (Wake-on-LAN) est redirigé sur la box ; un paquet magique permet uniquement de démarrer la machine, sans exposer aucun service.
+- **Accès chiffré de bout en bout** : le bureau à distance passe exclusivement par le tunnel VPN **Tailscale (WireGuard)** et n'est jamais exposé directement sur Internet.
+- **Authentification Sunshine / Moonlight** : chaque client Moonlight doit être explicitement autorisé via un **appairage par code PIN** (certificat), et l'interface d'administration Web UI (`https://localhost:47990`) est protégée par identifiant/mot de passe et limitée à l'accès local.
 
 ## Difficultés rencontrées
 

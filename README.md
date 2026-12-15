@@ -41,12 +41,12 @@ Appareil distant (ordi portable / iPhone)
 
 Les fichiers utiles :
 
-- `config/sunshine.service` : unité `systemd` utilisateur (`WantedBy=default.target`, `Environment=DISPLAY=:0`) qui lance Sunshine au démarrage.
-- `config/sunshine.conf` : désactivation du system tray (`system_tray = disabled`) pour éviter le crash de l'AppImage sous XFCE.
-- `config/50-autologin.conf` : drop-in LightDM (`/etc/lightdm/lightdm.conf.d/`) pour l'ouverture de session automatique.
-- `config/60-sunshine.rules` : règle `udev` donnant accès à `/dev/uinput` (groupe `input`) pour le contrôle clavier/souris à distance.
-- `config/grub` : extrait de `/etc/default/grub` (`GRUB_DEFAULT=saved`, `GRUB_DISABLE_OS_PROBER=false`).
-- `config/zshrc-alias` : alias `winboot` pour basculer vers Windows en une commande.
+- `sunshine.service` : unité `systemd` utilisateur (`WantedBy=default.target`, `Environment=DISPLAY=:0`) qui lance Sunshine au démarrage.
+- `sunshine.conf` : désactivation du system tray (`system_tray = disabled`) pour éviter le crash de l'AppImage sous XFCE.
+- `50-autologin.conf` : drop-in LightDM (`/etc/lightdm/lightdm.conf.d/`) pour l'ouverture de session automatique.
+- `60-sunshine.rules` : règle `udev` donnant accès à `/dev/uinput` (groupe `input`) pour le contrôle clavier/souris à distance.
+- `grub` : extrait de `/etc/default/grub` (`GRUB_DEFAULT=saved`, `GRUB_DISABLE_OS_PROBER=false`).
+- `zshrc-alias` : alias `winboot` pour basculer vers Windows en une commande.
 
 ## Sécurité
 - **Exposition minimale** : seul le port UDP 9 (Wake-on-LAN) est redirigé sur la box ; un paquet magique permet uniquement de démarrer la machine, sans exposer aucun service.
